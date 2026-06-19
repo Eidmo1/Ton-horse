@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛒 Ton Work Bot - Preview</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #0f1419;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .phone-frame {
+            width: 380px;
+            height: 700px;
+            background: #1a1f2e;
+            border-radius: 40px;
+            border: 8px solid #2a3040;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 25px;
+            background: #2a3040;
+            border-radius: 0 0 20px 20px;
+            z-index: 100;
+        }
+        .chat-container {
+            height: 100%;
+            overflow-y: auto;
+            padding: 35px 15px 80px 15px;
+            background: #0d1117;
+        }
+        .chat-container::-webkit-scrollbar { width: 5px; }
+        .chat-container::-webkit-scrollbar-thumb { background: #333; border-radius: 5px; }
+
+        .bot-header {
+            background: #1a1f2e;
+            padding: 15px;
+            border-bottom: 1px solid #2a3040;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .bot-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .bot-info h3 { color: #fff; font-size: 16px; }
+        .bot-info p { color: #4ade80; font-size: 12px; }
+
+        .message {
+            margin: 10px 0;
+            padding: 12px 16px;
+            border-radius: 18px;
+            max-width: 85%;
+            line-height: 1.6;
+            font-size: 14px;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .bot-message {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-bottom-right-radius: 4px;
+            margin-left: auto;
+        }
+
+        .keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .keyboard-btn {
+            background: #2a3040;
+            color: #e2e8f0;
+            border: 1px solid #3a4050;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+        }
+        .keyboard-btn:hover {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+        }
+        .keyboard-btn.full { width: 100%; flex: none; }
+        .keyboard-btn.gold { background: #f59e0b; color: #000; }
+        .keyboard-btn.gold:hover { background: #fbbf24; }
+
+        .service-card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 8px 0;
+            border-right: 3px solid #3b82f6;
+        }
+        .service-card h4 { color: #e2e8f0; font-size: 14px; margin-bottom: 5px; }
+        .service-card p { color: #94a3b8; font-size: 12px; }
+        .service-price { color: #4ade80; font-size: 16px; font-weight: bold; }
+
+        .ad-card {
+            background: linear-gradient(135deg, #1e293b 0%, #2d1f3d 100%);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 8px 0;
+            border-right: 3px solid #f59e0b;
+        }
+        .ad-card h4 { color: #fbbf24; font-size: 14px; }
+        .ad-card p { color: #e2e8f0; font-size: 12px; }
+        .ad-badge {
+            background: #f59e0b;
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .price-tag {
+            background: #4ade80;
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .section-title {
+            color: #94a3b8;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 15px 0 10px 0;
+            padding-right: 5px;
+            border-right: 2px solid #3b82f6;
+        }
+
+        .wallet-address {
+            background: #0d1117;
+            padding: 10px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 11px;
+            color: #60a5fa;
+            word-break: break-all;
+            border: 1px solid #2a3040;
+        }
+
+        .input-area {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1a1f2e;
+            padding: 12px 15px;
+            border-top: 1px solid #2a3040;
+            display: flex;
+            gap: 10px;
+        }
+        .input-field {
+            flex: 1;
+            background: #0d1117;
+            border: 1px solid #2a3040;
+            border-radius: 20px;
+            padding: 10px 15px;
+            color: #e2e8f0;
+            font-size: 14px;
+        }
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #3b82f6;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .green { color: #4ade80; }
+        .red { color: #f87171; }
+        .yellow { color: #fbbf24; }
+        .blue { color: #60a5fa; }
+        .purple { color: #a855f7; }
+
+        .scroll-indicator {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            padding: 10px;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="phone-notch"></div>
+
+        <div class="chat-container">
+            <!-- Header -->
+            <div class="bot-header">
+                <div class="bot-avatar">🛒</div>
+                <div class="bot-info">
+                    <h3>Ton Work</h3>
+                    <p>● منصة الخدمات الحرة</p>
+                </div>
+            </div>
+
+            <!-- Screen 1: Welcome -->
+            <div class="section-title">شاشة الترحيب</div>
+            <div class="message bot-message">
+                🛒 <b>مرحباً بك في Ton Work!</b><br><br>
+                منصة الخدمات الحرة الأولى على TON<br><br>
+                🎯 <b>ما يمكنك فعله:</b><br>
+                • 🛒 تصفح وشراء خدمات<br>
+                • ➕ عرض خدماتك للبيع<br>
+                • 📢 نشر إعلانك (مدفوع)<br>
+                • 💰 ربح من مهاراتك<br><br>
+                💎 <b>نسبة العمولة:</b> 10% فقط!
+            </div>
+            <div class="keyboard">
+                <button class="keyboard-btn">🇦🇪 العربية</button>
+                <button class="keyboard-btn">🇺🇸 English</button>
+            </div>
+
+            <div style="height: 30px;"></div>
+
+            <!-- Screen 2: Ad Banner -->
+            <div class="section-title">إعلان في القائمة</div>
+            <div class="ad-card">
+                <span class="ad-badge">📢 إعلان</span>
+                <h4 style="margin-top: 8px;">🚀 خصم 50% على تصميم الشعارات!</h4>
+                <p>أفضل المصممين بأسعار مميزة لفترة محدودة</p>
+                <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: #94a3b8; font-size: 11px;">👁 1,234 مشاهدة</span>
+                    <button class="keyboard-btn" style="min-width: auto; padding: 5px 12px; font-size: 11px;">🔗 زيارة</button>
+                </div>
+            </div>
+
+            <!-- Screen 3: Main Menu -->
+            <div class="section-title">القائمة الرئيسية</div>
+            <div class="message bot-message">
+                🛒 <b>القائمة الرئيسية - Ton Work</b><br><br>
+                🎯 <b>اختر ما تريد:</b>
+            </div>
+            <div class="keyboard">
+                <button class="keyboard-btn">🛒 الخدمات</button>
+                <button class="keyboard-btn">➕ أضف خدمة</button>
+                <button class="keyboard-btn">📋 طلباتي</button>
+                <button class="keyboard-btn">📦 خدماتي</button>
+                <button class="keyboard-btn">💰 محفظتي</button>
+                <button class="keyboard-btn gold">📢 إعلانات</button>
+                <button class="keyboard-btn">📊 السوق</button>
+                <button class="keyboard-btn">❓ المساعدة</button>
+                <button class="keyboard-btn full">⚙️ الإعدادات</button>
+            </div>
+
+            <div style="height: 30px;"></div>
+
+            <!-- Screen 4: Services -->
+            <div class="section-title">تصفح الخدمات</div>
+            <div class="message bot-message">
+                🛒 <b>تصفح الخدمات</b><br>
+                <span style="color: #94a3b8; font-size: 12px;">اختر التصنيف:</span>
+            </div>
+            <div class="keyboard">
+                <button class="keyboard-btn">🎨 تصميم</button>
+                <button class="keyboard-btn">💻 برمجة</button>
+                <button class="keyboard-btn">📝 كتابة</button>
+                <button class="keyboard-btn">🌐 ترجمة</button>
+                <button class="keyboard-btn">📢 تسويق</button>
+                <button class="keyboard-btn">🎓 تعليم</button>
+                <button class="keyboard-btn">🎬 مونتاج</button>
+                <button class="keyboard-btn">📌 أخرى</button>
+            </div>
+
+            <div style="height: 30px;"></div>
+
+            <!-- Screen 5: Service Details -->
+            <div class="section-title">تفاصيل الخدمة</div>
+            <div class="service-card">
+                <h4>🎨 تصميم شعار احترافي لشركتك</h4>
+                <p>سأصمم لك شعاراً احترافياً بأسلوب حديث، مع 3 تعديلات مجانية وتسليم خلال 48 ساعة.</p>
+                <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+                    <span class="service-price">10 TON</span>
+                    <span style="color: #94a3b8; font-size: 11px;">⏱ 48 ساعة</span>
+                </div>
+            </div>
+            <div class="message bot-message" style="margin-top: 10px;">
+                📊 <b>تفاصيل الدفع:</b><br>
+                • سعر الخدمة: 10 TON<br>
+                • عمولة المنصة (10%): 1 TON<br>
+                • البائع يستلم: 9 TON<br><br>
+                ✅ <b>الدفع آمن عبر العقد الذكي</b>
+            </div>
+            <div class="keyboard">
+                <button class="keyboard-btn" style="background: #4ade80; color: #000;">🛒 شراء الخدمة</button>
+                <button class="keyboard-btn">💬 تواصل مع البائع</button>
+                <button class="keyboard-btn full">🔙 رجوع</button>
+            </div>
+
+            <div style="height: 30px;"></div>
+
+            <!-- Screen 6: Advertise Section -->
+            <div class="section-title">قسم الإعلانات</div>
+            <div class="message bot-message">
+                📢 <b>قسم الإعلانات - Ton Work</b><br><br>
+                انشر إعلانك ووصل لآلاف المستخدمين!<br><br>
+                💰 <b>الأسعار:</b><br>
+                • 📅 يوم واحد: <span class="price-tag">0.5 TON</span><br>
+                • 📅 أسبوع (7 أيام): <span class="price-tag">2.0 TON</span><br>
+                • 📅 شهر (30 يوم): <span class="price-tag">5.0 TON</span><br><br>
+                ✅ <b>المميزات:</b><br>
+                • ظهور في القائمة الرئيسية<br>
+                • رابط قابل للضغط<br>
+                • إحصائيات المشاهدات والنقرات<br>
+                • تفعيل فوري بعد الدفع<br><br>
+                📌 <b>عنوان الدفع:</b>
+            </div>
+            <div class="wallet-address">
+                UQA2CLot73qOKb_2BSmqOsUA0TzHYPuyB4QFT3G2quUcZdTg
+            </div>
+            <div class="keyboard" style="margin-top: 10px;">
+                <button class="keyboard-btn gold full">➕ نشر إعلان جديد</button>
+                <button class="keyboard-btn">📊 إعلاناتي</button>
+                <button class="keyboard-btn">🔙 رجوع</button>
+            </div>
+
+            <div style="height: 30px;"></div>
+
+            <!-- Screen 7: Wallet -->
+            <div class="section-title">المحفظة</div>
+            <div class="message bot-message">
+                💰 <b>محفظتي - Ton Work</b><br><br>
+                💎 <b>الرصيد الحالي:</b><br>
+                <span style="font-size: 24px; color: #4ade80;">25.50 TON</span><br><br>
+                📌 <b>عنوان محفظتي:</b><br>
+                <span style="font-size: 11px;">UQA2CLot73qOKb_2BSmqOsUA0TzHYPuyB4QFT3G2quUcZdTg</span><br><br>
+                📊 <b>الإحصائيات:</b><br>
+                • مشتريات: 5<br>
+                • مبيعات: 12<br>
+                • إعلانات: 2
+            </div>
+            <div class="keyboard">
+                <button class="keyboard-btn">💳 تعديل المحفظة</button>
+                <button class="keyboard-btn">📊 سجل المعاملات</button>
+                <button class="keyboard-btn">💸 طلب سحب</button>
+                <button class="keyboard-btn full">🔙 رجوع</button>
+            </div>
+
+            <div style="height: 30px;"></div>
+
+            <!-- Screen 8: Admin Panel -->
+            <div class="section-title">لوحة تحكم المدير</div>
+            <div class="message bot-message">
+                👨‍💼 <b>لوحة تحكم المدير - Ton Work</b><br><br>
+                📊 <b>إحصائيات المنصة:</b><br><br>
+                👥 <b>المستخدمين:</b><br>
+                • إجمالي: 1,247<br>
+                • نشطين: 892<br><br>
+                🛒 <b>الخدمات:</b><br>
+                • نشطة: 456<br>
+                • إجمالي الطلبات: 1,234<br><br>
+                📢 <b>الإعلانات:</b><br>
+                • نشطة: 78<br><br>
+                💰 <b>الإيرادات:</b><br>
+                • عمولات الخدمات: <span class="green">456.80 TON</span><br>
+                • إيرادات الإعلانات: <span class="green">234.50 TON</span><br>
+                • الإجمالي: <span class="yellow">691.30 TON</span>
+            </div>
+            <div class="keyboard">
+                <button class="keyboard-btn">👥 المستخدمين</button>
+                <button class="keyboard-btn">📢 إدارة الإعلانات</button>
+                <button class="keyboard-btn">🛒 إدارة الخدمات</button>
+                <button class="keyboard-btn">💰 سجل المعاملات</button>
+                <button class="keyboard-btn full">📢 إرسال رسالة جماعية</button>
+                <button class="keyboard-btn full">🔙 رجوع</button>
+            </div>
+
+            <div class="scroll-indicator">↑↑↑ اسحب للأعلى لرؤية جميع الشاشات ↑↑↑</div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" class="input-field" placeholder="اكتب رسالتك..." readonly>
+            <button class="send-btn">➤</button>
+        </div>
+    </div>
+</body>
+</html>
